@@ -350,3 +350,135 @@ En GitHub se guardarán los scripts de copia y restauración, pero no los archiv
 En esta práctica hemos aprendido a copiar volúmenes Docker, exportar bases de datos, crear scripts Bash y automatizar tareas con cron.
 
 La parte más importante ha sido realizar una restauración real, porque hemos demostrado que podemos recuperar una entrada y un plugin después de eliminarlos.
+
+
+---
+
+## 5. Práctica 3 — Importación y exportación de contenidos
+
+### 5.1. Objetivo
+
+El objetivo de esta práctica ha sido aprender a importar y exportar
+contenidos y usuarios de WordPress utilizando diferentes formatos:
+WXR (XML), CSV, JSON y SQL.
+
+Hemos trabajado con PlasmaZone, nuestro WordPress instalado
+mediante Docker Compose en Kubuntu.
+
+### 5.2. Exportación en formato WXR
+
+Exportamos el contenido de WordPress desde Herramientas → Exportar
+y también desde WP-CLI con el comando:
+
+./wp export --stdout > exportaciones/sitio_20261124.xml
+
+El archivo XML generado contenía 45 elementos de diferentes tipos,
+incluyendo entradas, páginas, archivos adjuntos y otros contenidos.
+
+El formato WXR permite trasladar contenidos entre instalaciones
+de WordPress sin copiar toda la base de datos.
+
+### 5.3. Importación de contenidos WXR
+
+Instalamos el plugin oficial WordPress Importer y ejecutamos:
+
+./wp import /datos/contenidos_asir.xml --authors=create
+
+La importación se realizó correctamente y añadió:
+
+- 6 entradas nuevas, con los ID del 101 al 106.
+- 2 páginas: "Horario del ciclo" y "Normas del aula técnica".
+- Las categorías Noticias, Eventos y Prácticas.
+- Los autores asociados a las publicaciones.
+
+Comprobamos los resultados mediante WP-CLI.
+
+### 5.4. Importación de usuarios desde CSV
+
+Utilizamos el archivo datos/usuarios.csv proporcionado
+por el profesorado.
+
+Ejecutamos:
+
+./wp user import-csv /datos/usuarios.csv
+
+El resultado fue:
+
+- 8 registros procesados.
+- 3 usuarios creados.
+- 5 usuarios actualizados.
+
+Después de la importación, WordPress tenía 11 usuarios.
+
+Este formato permite administrar usuarios mediante
+archivos estructurados en filas y columnas.
+
+### 5.5. Exportación a CSV y JSON
+
+Exportamos las entradas de WordPress mediante WP-CLI:
+
+./wp post list --post_type=post \
+  --fields=ID,post_title,post_date,post_status \
+  --format=csv > exportaciones/entradas.csv
+
+El archivo contenía 13 entradas.
+
+También exportamos los usuarios:
+
+./wp user list --fields=user_login,user_email,roles \
+  --format=json > exportaciones/usuarios.json
+
+El archivo JSON contenía 11 usuarios y fue validado
+correctamente mediante python3 -m json.tool.
+
+CSV es adecuado para listados y hojas de cálculo,
+mientras que JSON permite representar datos estructurados.
+
+### 5.6. Consultas mediante la API REST
+
+Consultamos las tres últimas entradas públicas de WordPress:
+
+curl -s "http://localhost:8080/wp-json/wp/v2/posts?per_page=3&_fields=id,title,link"
+
+La API devolvió correctamente las entradas con ID 98, 84 y 82.
+
+También consultamos los usuarios públicos:
+
+curl -s "http://localhost:8080/wp-json/wp/v2/users?_fields=id,name"
+
+La respuesta mostró cinco autores públicos.
+
+Comprobamos que la API REST permite consultar información
+de WordPress utilizando peticiones HTTP y respuestas JSON.
+
+### 5.7. Exportación de una tabla SQL
+
+Exportamos la tabla wp_users de MariaDB mediante mariadb-dump.
+
+El archivo generado fue exportaciones/wp_users.sql,
+con un tamaño aproximado de 4,6 KB.
+
+Comprobamos que contenía una tabla y hashes de contraseñas.
+
+Aunque los hashes no son contraseñas en texto plano,
+pueden ser objeto de ataques si se filtran.
+
+Por seguridad, la carpeta exportaciones/ está excluida
+de Git mediante .gitignore.
+
+### 5.8. Conclusión
+
+Durante esta práctica hemos aprendido a utilizar cuatro
+formatos diferentes para intercambiar información:
+
+- WXR: importar y exportar contenido de WordPress.
+- CSV: importar usuarios y exportar listados.
+- JSON: intercambiar información mediante la API REST.
+- SQL: exportar tablas y bases de datos.
+
+También hemos comprendido la importancia de proteger
+los archivos exportados, especialmente cuando contienen
+datos de usuarios o hashes de contraseñas.
+
+El intercambio cooperativo con otro compañero era opcional
+y no se realizó.

@@ -3,3 +3,8 @@ backups/
 exportaciones/
 logs/
 informes/
+
+# Recursos locales de las prácticas RA3
+datos/
+recursos-ra3/
+recursos-ra3.zip
